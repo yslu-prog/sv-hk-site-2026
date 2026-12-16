@@ -141,6 +141,9 @@ def header_footer(s,page):
     for o in ft.find_all('option'):
         t=conv(o.get_text())
         if '實驗室' in t: o.string='信用卡機檢測'
+    REL={'Related':'相關連結','Events':'活動','New to PCI DSS?':'PCI DSS 懶人包','Technical Services':'技術檢測'}
+    for e in s.select('.sv-rel-h,.sv-rel-a'):
+        if e.get_text(strip=True) in REL: e.string=REL[e.get_text(strip=True)]
     NAV={'顧問服務':'~/pci-dss-consulting','信用卡機檢測':'~/card-terminal-testing','合規管理方案':'~/secucompliance'}
     for a in hd.find_all('a',href=True):
         k=conv(a.get_text()).replace('▾','').strip()
@@ -286,7 +289,7 @@ def build():
         for x in m.find_all(attrs={'data-dead':True}): 
             if x.parent and x.parent.name=='li' and x.parent.get_text(strip=True)==x.get_text(strip=True): x.parent.decompose()
             else: x.unwrap()
-        for a in m.select('.sva-crumb a')[1:2]: a.string='所有文章'
+        for cr in m.select('.sva-crumb a')[1:2]: cr.string='所有文章'
         rest(s,pg); header_footer(s,pg); rep.append((pg,finish(s,pg,a['seo'],a['desc'],a)))
     rows=''.join(f'<li><a href="{rel(p,"index")}">{(A[p[5:]]["title"] if p[:5]=="news/" else (card.META if p=="card-terminal-testing" else static2.META[p])[0])}</a></li>' for p in STAT+['news/'+x for x in ORDER])
     os.makedirs(OUT+'/review',exist_ok=True); open(OUT+'/review/index.html','w').write('<!DOCTYPE html><html lang="zh-HK"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>香港版審閱清單</title><body style="font:16px/1.9 sans-serif;max-width:760px;margin:24px auto;padding:0 16px"><h1>香港版審閱清單（38 頁）</h1><ol>'+rows.replace('href="./','href="../')+'</ol></body></html>')
